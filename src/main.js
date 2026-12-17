@@ -42,9 +42,9 @@ const tools = {
   text: {
     eyebrow: "ADD A TEXT NOTE",
     title: "Add text",
-    description: "Type a note, then click the page where it should appear.",
+    description: "Type a note. Click the page to position it, or use the default placement.",
     button: "Add text",
-    hint: "Click the page to choose where to place your text.",
+    hint: "Click the page for exact placement. Without a click, text is added near the top-left.",
   },
   crop: {
     eyebrow: "TRIM A PAGE",
@@ -299,7 +299,7 @@ function renderSettings() {
       min: "6",
       max: "96",
     });
-    appendHint("Click on the page preview to place the text.");
+    appendHint("Click the page for exact placement, or leave it unselected to use the default top-left position.");
   }
 
   if (state.tool === "crop") {
@@ -348,16 +348,16 @@ function renderSettings() {
 function renderRunButton() {
   const hasSingleFile = Boolean(state.pdfBytes && state.pageCount > 0);
   const isMerge = state.tool === "merge";
-  const needsPlacement = state.tool === "text" || state.tool === "image";
+  const needsPlacement = state.tool === "image";
   const hasPageRanges = ["split", "remove"].includes(state.tool);
   const actionReady =
     (needsPlacement
       ? Boolean(
           state.pendingPlacement &&
-            (state.tool !== "text" ||
-              document.querySelector("#textValue")?.value.trim()) &&
             (state.tool !== "image" || state.imageFile),
         )
+      : state.tool === "text"
+        ? Boolean(document.querySelector("#textValue")?.value.trim())
       : state.tool === "crop"
         ? Boolean(state.pendingCrop)
         : hasPageRanges

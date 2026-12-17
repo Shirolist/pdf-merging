@@ -99,7 +99,7 @@ export async function rotatePdfFile(file, angle) {
   };
 }
 
-export async function addTextToPdf(bytes, pageNumber, text, position, fontSize = 18) {
+export async function addTextToPdf(bytes, pageNumber, text, position = null, fontSize = 18) {
   const value = text.trim();
   if (!value) throw new Error("Enter some text to add.");
   if (!Number.isFinite(fontSize) || fontSize < 6 || fontSize > 96) {
@@ -109,9 +109,10 @@ export async function addTextToPdf(bytes, pageNumber, text, position, fontSize =
   const document = await PDFDocument.load(bytes);
   const page = pageAt(document, pageNumber);
   const font = await document.embedFont(StandardFonts.Helvetica);
+  const placement = position ?? { x: 36, y: page.getHeight() - 48 };
   page.drawText(value, {
-    x: position.x,
-    y: position.y,
+    x: placement.x,
+    y: placement.y,
     size: fontSize,
     font,
     color: rgb(0.12, 0.18, 0.14),

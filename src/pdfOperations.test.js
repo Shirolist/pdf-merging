@@ -73,6 +73,16 @@ test("adds text at a page coordinate and crops the selected page area", async ()
   });
 });
 
+test("adds text at the default page position when none is selected", async () => {
+  const file = await createPdf("source.pdf", 1);
+  const result = await addTextToPdf(
+    new Uint8Array(await file.arrayBuffer()),
+    1,
+    "Default placement",
+  );
+  assert.equal((await PDFDocument.load(result)).getPageCount(), 1);
+});
+
 test("adds page numbers to every page", async () => {
   const file = await createPdf("source.pdf", 3);
   const result = await addPageNumbers(new Uint8Array(await file.arrayBuffer()), 7, 12);
