@@ -566,9 +566,16 @@ h2 {
 
 .settings-row {
   display: flex;
-  align-items: center;
-  gap: 13px;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px;
   margin-top: 16px;
+}
+
+.settings-field {
+  display: grid;
+  min-width: 150px;
+  gap: 6px;
 }
 
 .settings-label {
@@ -589,9 +596,123 @@ h2 {
   font-size: 12px;
 }
 
+.settings-input[type="file"] {
+  max-width: 260px;
+  padding: 5px;
+}
+
+.settings-hint,
+.preview-hint {
+  flex: 1 1 100%;
+  margin: 0;
+  color: #838d80;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
 .settings-input:focus {
   border-color: #82a184;
   box-shadow: 0 0 0 3px rgba(95, 141, 98, 0.12);
+}
+
+.preview-panel {
+  margin-top: 18px;
+  overflow: hidden;
+  border: 1px solid #e6eae2;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.preview-toolbar {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #edf0e9;
+  color: #647064;
+  font-size: 11px;
+}
+
+.preview-toolbar .icon-button {
+  border-color: #e8ece5;
+  background: #fff;
+}
+
+.preview-toolbar .icon-button:disabled {
+  opacity: 0.45;
+}
+
+.download-button {
+  min-height: 32px;
+  margin-left: auto;
+  padding: 0 12px;
+  border: 1px solid #dfe7dd;
+  border-radius: 8px;
+  background: #f7faf5;
+  color: #426d4b;
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.download-button:hover:not(:disabled) {
+  border-color: #a9c1a8;
+  background: #eef5eb;
+}
+
+.download-button:disabled {
+  color: #aeb7aa;
+  cursor: not-allowed;
+}
+
+.page-stage {
+  position: relative;
+  display: flex;
+  min-height: 240px;
+  align-items: flex-start;
+  justify-content: center;
+  overflow: auto;
+  padding: 18px;
+  background:
+    linear-gradient(45deg, #f1f3ee 25%, transparent 25%),
+    linear-gradient(-45deg, #f1f3ee 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #f1f3ee 75%),
+    linear-gradient(-45deg, transparent 75%, #f1f3ee 75%);
+  background-color: #f8f9f6;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  background-size: 16px 16px;
+}
+
+#pdfCanvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 2px;
+  background: #fff;
+  box-shadow: 0 3px 14px rgba(34, 43, 31, 0.16);
+  touch-action: none;
+}
+
+#pdfCanvas.placement-mode {
+  cursor: crosshair;
+}
+
+#pdfCanvas.crop-mode {
+  cursor: crosshair;
+}
+
+.selection-box {
+  position: absolute;
+  border: 2px solid #2e6448;
+  background: rgba(91, 145, 98, 0.15);
+  pointer-events: none;
+}
+
+.preview-hint {
+  padding: 0 14px 12px;
+  text-align: center;
 }
 
 .panel-footer {
@@ -821,8 +942,25 @@ a:focus-visible {
     gap: 7px;
   }
 
+  .settings-field {
+    width: 100%;
+  }
+
   .settings-input {
     width: 100%;
+  }
+
+  .settings-hint {
+    flex-basis: auto;
+  }
+
+  .preview-toolbar {
+    gap: 7px;
+    padding: 7px;
+  }
+
+  .download-button {
+    padding: 0 8px;
   }
 
   .panel-footer {

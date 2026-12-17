@@ -56,46 +56,19 @@
               <p class="eyebrow">GET STARTED</p>
               <h2>What would you like to do?</h2>
             </div>
-            <span class="tool-count">3 tools</span>
+            <span class="tool-count">9 tools</span>
           </div>
 
           <div class="tool-grid" role="tablist" aria-label="Choose a PDF tool">
-            <button class="tool-card is-active" type="button" role="tab" aria-selected="true" data-tool="merge">
-              <span class="tool-icon merge-icon" aria-hidden="true">
-                <svg viewBox="0 0 28 28" fill="none">
-                  <path d="M7 4h9l5 5v15H7V4Z" />
-                  <path d="M16 4v5h5M10 15h8M10 19h8M4 8v16" />
-                </svg>
-              </span>
-              <span class="tool-card-title">Merge PDFs</span>
-              <span class="tool-card-copy">Bring files together</span>
-              <span class="tool-arrow" aria-hidden="true">↗</span>
-            </button>
-            <button class="tool-card" type="button" role="tab" aria-selected="false" data-tool="split">
-              <span class="tool-icon split-icon" aria-hidden="true">
-                <svg viewBox="0 0 28 28" fill="none">
-                  <path d="M7 4h9l5 5v15H7V4Z" />
-                  <path d="M16 4v5h5M10 14h8M10 18h3M17 18h1" />
-                  <path d="M14 12v9" stroke-dasharray="2 2" />
-                </svg>
-              </span>
-              <span class="tool-card-title">Extract pages</span>
-              <span class="tool-card-copy">Keep just what you need</span>
-              <span class="tool-arrow" aria-hidden="true">↗</span>
-            </button>
-            <button class="tool-card" type="button" role="tab" aria-selected="false" data-tool="rotate">
-              <span class="tool-icon rotate-icon" aria-hidden="true">
-                <svg viewBox="0 0 28 28" fill="none">
-                  <path d="M7 5h10l4 4v14H7V5Z" />
-                  <path d="M17 5v4h4M10 14h7M10 18h5" />
-                  <path d="M5 10a10 10 0 0 0 15 11" />
-                  <path d="m18 18 2 3 3-2" />
-                </svg>
-              </span>
-              <span class="tool-card-title">Rotate pages</span>
-              <span class="tool-card-copy">Fix the page orientation</span>
-              <span class="tool-arrow" aria-hidden="true">↗</span>
-            </button>
+            <button class="tool-card is-active" type="button" role="tab" aria-selected="true" data-tool="merge"><span class="tool-icon" aria-hidden="true">↔</span><span class="tool-card-title">Merge PDFs</span><span class="tool-card-copy">Bring files together</span><span class="tool-arrow" aria-hidden="true">↗</span></button>
+            <button class="tool-card" type="button" role="tab" aria-selected="false" data-tool="split"><span class="tool-icon split-icon" aria-hidden="true">⇥</span><span class="tool-card-title">Extract pages</span><span class="tool-card-copy">Keep selected pages</span><span class="tool-arrow" aria-hidden="true">↗</span></button>
+            <button class="tool-card" type="button" role="tab" aria-selected="false" data-tool="rotate"><span class="tool-icon rotate-icon" aria-hidden="true">⟳</span><span class="tool-card-title">Rotate pages</span><span class="tool-card-copy">Change orientation</span><span class="tool-arrow" aria-hidden="true">↗</span></button>
+            <button class="tool-card" type="button" role="tab" aria-selected="false" data-tool="view"><span class="tool-icon" aria-hidden="true">▣</span><span class="tool-card-title">View PDF</span><span class="tool-card-copy">Read and browse pages</span><span class="tool-arrow" aria-hidden="true">↗</span></button>
+            <button class="tool-card" type="button" role="tab" aria-selected="false" data-tool="text"><span class="tool-icon split-icon" aria-hidden="true">T</span><span class="tool-card-title">Add text</span><span class="tool-card-copy">Place text on a page</span><span class="tool-arrow" aria-hidden="true">↗</span></button>
+            <button class="tool-card" type="button" role="tab" aria-selected="false" data-tool="crop"><span class="tool-icon rotate-icon" aria-hidden="true">⌗</span><span class="tool-card-title">Crop page</span><span class="tool-card-copy">Drag to choose an area</span><span class="tool-arrow" aria-hidden="true">↗</span></button>
+            <button class="tool-card" type="button" role="tab" aria-selected="false" data-tool="number"><span class="tool-icon" aria-hidden="true">#</span><span class="tool-card-title">Page numbers</span><span class="tool-card-copy">Number every page</span><span class="tool-arrow" aria-hidden="true">↗</span></button>
+            <button class="tool-card" type="button" role="tab" aria-selected="false" data-tool="remove"><span class="tool-icon split-icon" aria-hidden="true">−</span><span class="tool-card-title">Remove pages</span><span class="tool-card-copy">Delete selected pages</span><span class="tool-arrow" aria-hidden="true">↗</span></button>
+            <button class="tool-card" type="button" role="tab" aria-selected="false" data-tool="image"><span class="tool-icon rotate-icon" aria-hidden="true">▧</span><span class="tool-card-title">Add image</span><span class="tool-card-copy">Place an image on a page</span><span class="tool-arrow" aria-hidden="true">↗</span></button>
           </div>
 
           <section class="tool-panel" id="toolPanel" role="tabpanel" aria-labelledby="active-tool-title">
@@ -132,6 +105,20 @@
             </div>
 
             <div class="settings-row" id="settingsRow" hidden></div>
+
+            <section class="preview-panel" id="previewPanel" aria-label="PDF page preview" hidden>
+              <div class="preview-toolbar">
+                <button class="icon-button" id="previousPage" type="button" aria-label="Previous page">←</button>
+                <span id="pageIndicator">Page 0 of 0</span>
+                <button class="icon-button" id="nextPage" type="button" aria-label="Next page">→</button>
+                <button class="download-button" id="downloadButton" type="button" disabled>Download PDF</button>
+              </div>
+              <div class="page-stage" id="pageStage">
+                <canvas id="pdfCanvas" aria-label="PDF page preview"></canvas>
+                <div class="selection-box" id="selectionBox" hidden></div>
+              </div>
+              <p class="preview-hint" id="previewHint">Select a PDF to preview it here.</p>
+            </section>
 
             <div class="panel-footer">
               <p class="status-message" id="statusMessage" role="status" aria-live="polite">

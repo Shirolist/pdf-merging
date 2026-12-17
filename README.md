@@ -1,14 +1,25 @@
 # Folio PDF tools
 
-A browser-based PDF workspace for merging PDFs, extracting selected pages, and
-rotating pages. PDF processing runs in the browser; this static site does not
-upload selected files to a server.
+A browser-based PDF workspace for viewing PDFs, merging files, extracting or
+removing pages, rotating and cropping pages, adding page numbers, placing text,
+and adding PNG/JPEG images. PDF processing runs in the browser; this static
+site does not upload selected files to a server.
+
+Text is added as a new overlay rather than editing text already embedded in
+the PDF. Cropping affects the selected page; image placement is done by clicking
+the preview, and page numbering adds centered numbers to every page.
 
 ## Run locally
 
 ```sh
 npm ci
 npm run dev
+```
+
+Run the PDF operation tests with:
+
+```sh
+npm test
 ```
 
 ## Deploy to GitHub Pages
