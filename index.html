@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="A private, browser-based workspace for everyday PDF tasks."
+    />
+    <title>Folio — PDF tools</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Folio home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M8 4.75h11l5 5V27H8V4.75Z" />
+              <path d="M19 4.75v5h5M12 15h8M12 19h8M12 23h5" />
+            </svg>
+          </span>
+          <span>folio</span>
+        </a>
+        <div class="topbar-note">
+          <span class="privacy-dot"></span>
+          Files stay in this browser
+        </div>
+      </header>
+
+      <main>
+        <section class="intro">
+          <div class="intro-copy">
+            <p class="eyebrow">YOUR DOCUMENT WORKSPACE</p>
+            <h1>PDF tasks,<br /><span>without the busywork.</span></h1>
+            <p class="intro-text">
+              Simple tools for the little things you need to do with PDFs.
+              Choose a task, add your files, and keep moving.
+            </p>
+          </div>
+          <div class="intro-art" aria-hidden="true">
+            <div class="art-orbit orbit-one"></div>
+            <div class="art-orbit orbit-two"></div>
+            <div class="art-paper">
+              <span class="paper-fold"></span>
+              <i></i><i></i><i></i>
+              <b>PDF</b>
+            </div>
+            <span class="art-spark spark-one">✦</span>
+            <span class="art-spark spark-two">✳</span>
+          </div>
+        </section>
+
+        <section class="workspace" aria-label="PDF tools">
+          <div class="workspace-heading">
+            <div>
+              <p class="eyebrow">GET STARTED</p>
+              <h2>What would you like to do?</h2>
+            </div>
+            <span class="tool-count">3 tools</span>
+          </div>
+
+          <div class="tool-grid" role="tablist" aria-label="Choose a PDF tool">
+            <button class="tool-card is-active" type="button" role="tab" aria-selected="true" data-tool="merge">
+              <span class="tool-icon merge-icon" aria-hidden="true">
+                <svg viewBox="0 0 28 28" fill="none">
+                  <path d="M7 4h9l5 5v15H7V4Z" />
+                  <path d="M16 4v5h5M10 15h8M10 19h8M4 8v16" />
+                </svg>
+              </span>
+              <span class="tool-card-title">Merge PDFs</span>
+              <span class="tool-card-copy">Bring files together</span>
+              <span class="tool-arrow" aria-hidden="true">↗</span>
+            </button>
+            <button class="tool-card" type="button" role="tab" aria-selected="false" data-tool="split">
+              <span class="tool-icon split-icon" aria-hidden="true">
+                <svg viewBox="0 0 28 28" fill="none">
+                  <path d="M7 4h9l5 5v15H7V4Z" />
+                  <path d="M16 4v5h5M10 14h8M10 18h3M17 18h1" />
+                  <path d="M14 12v9" stroke-dasharray="2 2" />
+                </svg>
+              </span>
+              <span class="tool-card-title">Extract pages</span>
+              <span class="tool-card-copy">Keep just what you need</span>
+              <span class="tool-arrow" aria-hidden="true">↗</span>
+            </button>
+            <button class="tool-card" type="button" role="tab" aria-selected="false" data-tool="rotate">
+              <span class="tool-icon rotate-icon" aria-hidden="true">
+                <svg viewBox="0 0 28 28" fill="none">
+                  <path d="M7 5h10l4 4v14H7V5Z" />
+                  <path d="M17 5v4h4M10 14h7M10 18h5" />
+                  <path d="M5 10a10 10 0 0 0 15 11" />
+                  <path d="m18 18 2 3 3-2" />
+                </svg>
+              </span>
+              <span class="tool-card-title">Rotate pages</span>
+              <span class="tool-card-copy">Fix the page orientation</span>
+              <span class="tool-arrow" aria-hidden="true">↗</span>
+            </button>
+          </div>
+
+          <section class="tool-panel" id="toolPanel" role="tabpanel" aria-labelledby="active-tool-title">
+            <div class="panel-top">
+              <div>
+                <p class="eyebrow" id="toolEyebrow">COMBINE DOCUMENTS</p>
+                <h2 id="active-tool-title">Merge PDFs</h2>
+                <p class="panel-description" id="toolDescription">
+                  Add two or more PDFs. Arrange them in the order you want.
+                </p>
+              </div>
+              <span class="step-badge"><span>01</span> / 02</span>
+            </div>
+
+            <div class="dropzone" id="dropzone">
+              <input id="fileInput" type="file" accept="application/pdf,.pdf" multiple hidden />
+              <span class="upload-icon" aria-hidden="true">
+                <svg viewBox="0 0 32 32" fill="none">
+                  <path d="M16 21V7m0 0-5 5m5-5 5 5" />
+                  <path d="M8 19v7h16v-7" />
+                </svg>
+              </span>
+              <strong>Drop your PDF files here</strong>
+              <span class="dropzone-sub">or <button class="text-button" id="browseButton" type="button">browse files</button></span>
+              <span class="file-hint">PDF files only · Processed on your device</span>
+            </div>
+
+            <div class="file-list-wrap" id="fileListWrap" hidden>
+              <div class="file-list-heading">
+                <span>Your files <span id="fileCount" class="muted"></span></span>
+                <button class="text-button" id="addMoreButton" type="button">+ Add files</button>
+              </div>
+              <ol class="file-list" id="fileList"></ol>
+            </div>
+
+            <div class="settings-row" id="settingsRow" hidden></div>
+
+            <div class="panel-footer">
+              <p class="status-message" id="statusMessage" role="status" aria-live="polite">
+                Nothing is uploaded to a server.
+              </p>
+              <button class="primary-button" id="runButton" type="button" disabled>
+                <span id="runButtonText">Merge PDFs</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </section>
+
+          <div class="trust-row">
+            <span class="trust-icon" aria-hidden="true">✓</span>
+            <span>Your files are handled locally in your browser and are not sent to a server.</span>
+            <span class="trust-separator"></span>
+            <span>Powered by PDF-Lib</span>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>Folio PDF tools</span>
+        <span>Made for everyday document tasks</span>
+      </footer>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
