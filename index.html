@@ -116,6 +116,11 @@
               <div class="page-stage" id="pageStage">
                 <canvas id="pdfCanvas" aria-label="PDF page preview"></canvas>
                 <div class="selection-box" id="selectionBox" hidden></div>
+                <div class="pdf-text-box" id="textBoxPreview" hidden>
+                  <button class="pdf-text-box-move" id="textBoxMove" type="button" aria-label="Drag to move text box">MOVE</button>
+                  <textarea class="pdf-text-box-input" id="textBoxInput" aria-label="Text box content" placeholder="Type text here" maxlength="300"></textarea>
+                  <button class="pdf-text-box-resize" id="textBoxResize" type="button" aria-label="Drag to resize text box"></button>
+                </div>
               </div>
               <p class="preview-hint" id="previewHint">Select a PDF to preview it here.</p>
             </section>

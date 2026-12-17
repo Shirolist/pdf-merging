@@ -83,6 +83,23 @@ test("adds text at the default page position when none is selected", async () =>
   assert.equal((await PDFDocument.load(result)).getPageCount(), 1);
 });
 
+test("wraps text to fit an editable text box and rejects overflowing text", async () => {
+  const file = await createPdf("source.pdf", 1);
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const result = await addTextToPdf(
+    bytes,
+    1,
+    "A longer note that should wrap inside the text box",
+    { x: 36, y: 48, width: 180, height: 100 },
+    16,
+  );
+  assert.equal((await PDFDocument.load(result)).getPageCount(), 1);
+  await assert.rejects(
+    () => addTextToPdf(bytes, 1, "This note will not fit", { x: 36, y: 48, width: 55, height: 35 }, 24),
+    /does not fit in the box/,
+  );
+});
+
 test("adds page numbers to every page", async () => {
   const file = await createPdf("source.pdf", 3);
   const result = await addPageNumbers(new Uint8Array(await file.arrayBuffer()), 7, 12);

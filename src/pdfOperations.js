@@ -52,6 +52,38 @@ function pageAt(document, pageNumber) {
 
 export { parsePageRanges };
 
+function wrapText(text, font, fontSize, maxWidth) {
+  const lines = [];
+  for (const paragraph of text.split(/\r?\n/)) {
+    const words = paragraph.split(/\s+/).filter(Boolean);
+    if (!words.length) {
+      lines.push("");
+      continue;
+    }
+    let line = "";
+    for (const word of words) {
+      const candidate = line ? `${line} ${word}` : word;
+      if (font.widthOfTextAtSize(candidate, fontSize) <= maxWidth) {
+        line = candidate;
+        continue;
+      }
+      if (line) lines.push(line);
+      line = "";
+      for (const character of word) {
+        const next = line + character;
+        if (font.widthOfTextAtSize(next, fontSize) > maxWidth && line) {
+          lines.push(line);
+          line = character;
+        } else {
+          line = next;
+        }
+      }
+    }
+    lines.push(line);
+  }
+  return lines;
+}
+
 export async function mergePdfFiles(files) {
   if (files.length < 2) {
     throw new Error("Choose at least two PDFs to merge.");
@@ -109,14 +141,41 @@ export async function addTextToPdf(bytes, pageNumber, text, position = null, fon
   const document = await PDFDocument.load(bytes);
   const page = pageAt(document, pageNumber);
   const font = await document.embedFont(StandardFonts.Helvetica);
-  const placement = position ?? { x: 36, y: page.getHeight() - 48 };
-  page.drawText(value, {
-    x: placement.x,
-    y: placement.y,
-    size: fontSize,
-    font,
-    color: rgb(0.12, 0.18, 0.14),
-  });
+  const placement = position ?? {
+    x: 36,
+    y: 48,
+    width: page.getWidth() - 72,
+    height: page.getHeight() - 96,
+  };
+  if (Number.isFinite(placement.width) && Number.isFinite(placement.height)) {
+    const padding = 8;
+    const maxWidth = placement.width - padding * 2;
+    const lineHeight = fontSize * 1.25;
+    const lines = wrapText(value, font, fontSize, maxWidth);
+    if (lines.length * lineHeight + padding > placement.height) {
+      throw new Error("Text does not fit in the box. Resize the box or reduce the text size.");
+    }
+    const firstLineY = placement.y + placement.height - padding - fontSize;
+    lines.forEach((line, index) => {
+      if (line) {
+        page.drawText(line, {
+          x: placement.x + padding,
+          y: firstLineY - index * lineHeight,
+          size: fontSize,
+          font,
+          color: rgb(0.12, 0.18, 0.14),
+        });
+      }
+    });
+  } else {
+    page.drawText(value, {
+      x: placement.x,
+      y: placement.y,
+      size: fontSize,
+      font,
+      color: rgb(0.12, 0.18, 0.14),
+    });
+  }
   return document.save();
 }
 

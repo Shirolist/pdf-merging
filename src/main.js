@@ -42,9 +42,9 @@ const tools = {
   text: {
     eyebrow: "ADD A TEXT NOTE",
     title: "Add text",
-    description: "Type a note. Click the page to position it, or use the default placement.",
+    description: "Type in the box on the page. Move or resize it before applying.",
     button: "Add text",
-    hint: "Click the page for exact placement. Without a click, text is added near the top-left.",
+    hint: "Type in the box or settings. Drag MOVE to reposition; use the corner handle to resize. The outline is only an editing guide.",
   },
   crop: {
     eyebrow: "TRIM A PAGE",
@@ -85,6 +85,10 @@ const state = {
   currentPage: 1,
   viewport: null,
   pendingPlacement: null,
+  textBox: null,
+  textBoxTransform: null,
+  textValue: "",
+  textSize: "18",
   pendingCrop: null,
   cropStart: null,
   imageFile: null,
@@ -118,6 +122,10 @@ const elements = {
   pageStage: document.querySelector("#pageStage"),
   canvas: document.querySelector("#pdfCanvas"),
   selectionBox: document.querySelector("#selectionBox"),
+  textBoxPreview: document.querySelector("#textBoxPreview"),
+  textBoxMove: document.querySelector("#textBoxMove"),
+  textBoxInput: document.querySelector("#textBoxInput"),
+  textBoxResize: document.querySelector("#textBoxResize"),
 };
 
 function setStatus(message, kind = "") {
@@ -165,6 +173,7 @@ async function addFiles(fileList) {
   state.currentPage = 1;
   state.pageCount = 0;
   state.pendingPlacement = null;
+  state.textBox = null;
   state.pendingCrop = null;
   state.imageFile = null;
   renderFiles();
@@ -291,15 +300,25 @@ function renderSettings() {
   }
 
   if (state.tool === "text") {
-    appendField("Text to add", "textValue", "text", "", {
+    const textInput = appendField("Text to add", "textValue", "text", state.textValue, {
       placeholder: "Type your note",
       maxLength: 300,
     });
-    appendField("Size (pt)", "textSize", "number", "18", {
+    textInput.addEventListener("input", () => {
+      state.textValue = textInput.value;
+      elements.textBoxInput.value = state.textValue;
+      renderRunButton();
+    });
+    const sizeInput = appendField("Size (pt)", "textSize", "number", state.textSize, {
       min: "6",
       max: "96",
     });
-    appendHint("Click the page for exact placement, or leave it unselected to use the default top-left position.");
+    sizeInput.addEventListener("input", () => {
+      state.textSize = sizeInput.value;
+      renderTextBox();
+      renderRunButton();
+    });
+    appendHint("Edit the box on the page. Drag its MOVE handle to reposition or its corner to resize.");
   }
 
   if (state.tool === "crop") {
@@ -357,7 +376,13 @@ function renderRunButton() {
             (state.tool !== "image" || state.imageFile),
         )
       : state.tool === "text"
-        ? Boolean(document.querySelector("#textValue")?.value.trim())
+        ? Boolean(
+            state.textValue.trim() &&
+              state.textBox &&
+              Number.isFinite(Number(state.textSize)) &&
+              Number(state.textSize) >= 6 &&
+              Number(state.textSize) <= 96,
+          )
       : state.tool === "crop"
         ? Boolean(state.pendingCrop)
         : hasPageRanges
@@ -387,10 +412,12 @@ function selectTool(tool) {
 
   state.tool = tool;
   state.pendingPlacement = null;
+  state.textBox = tool === "text" ? null : state.textBox;
   state.pendingCrop = null;
   state.cropStart = null;
   state.imageFile = null;
   elements.selectionBox.hidden = true;
+  elements.textBoxPreview.hidden = true;
   elements.fileInput.multiple = tool === "merge";
   elements.fileInput.value = "";
 
@@ -458,6 +485,7 @@ async function renderPreview() {
   const shouldShow = state.tool !== "merge" && Boolean(state.pdfBytes);
   elements.previewPanel.hidden = !shouldShow;
   elements.selectionBox.hidden = true;
+  elements.textBoxPreview.hidden = true;
 
   if (!shouldShow) {
     state.viewport = null;
@@ -484,9 +512,11 @@ async function renderPreview() {
     elements.nextPage.disabled = state.currentPage >= state.pageCount;
     elements.canvas.classList.toggle(
       "placement-mode",
-      state.tool === "text" || state.tool === "image",
+      state.tool === "image",
     );
+    elements.canvas.classList.toggle("text-mode", state.tool === "text");
     elements.canvas.classList.toggle("crop-mode", state.tool === "crop");
+    renderTextBox();
     renderRunButton();
   } catch (error) {
     console.error("PDF preview failed:", error);
@@ -518,6 +548,68 @@ function updateSelectionBox(start, end) {
   elements.selectionBox.hidden = false;
 }
 
+function defaultTextBox() {
+  const width = Math.max(1, elements.canvas.clientWidth);
+  const height = Math.max(1, elements.canvas.clientHeight);
+  return {
+    x: 0.07,
+    y: 0.07,
+    width: Math.min(0.62, 300 / width),
+    height: Math.min(0.3, 110 / height),
+  };
+}
+
+function renderTextBox() {
+  const visible = state.tool === "text" && Boolean(state.viewport && state.pdfBytes);
+  elements.textBoxPreview.hidden = !visible;
+  if (!visible) return;
+
+  state.textBox ??= defaultTextBox();
+  const canvasWidth = elements.canvas.clientWidth;
+  const canvasHeight = elements.canvas.clientHeight;
+  const left = state.textBox.x * canvasWidth;
+  const top = state.textBox.y * canvasHeight;
+  const width = state.textBox.width * canvasWidth;
+  const height = state.textBox.height * canvasHeight;
+  elements.textBoxPreview.style.left = `${elements.canvas.offsetLeft + left}px`;
+  elements.textBoxPreview.style.top = `${elements.canvas.offsetTop + top}px`;
+  elements.textBoxPreview.style.width = `${width}px`;
+  elements.textBoxPreview.style.height = `${height}px`;
+  elements.textBoxInput.value = state.textValue;
+  const scale = state.viewport.scale ?? 1;
+  const fontSize = Number(state.textSize);
+  if (Number.isFinite(fontSize)) {
+    elements.textBoxInput.style.fontSize = `${fontSize * scale}px`;
+  }
+}
+
+function textBoxPdfBounds() {
+  if (!state.textBox || !state.viewport) {
+    throw new Error("Place a text box on the page first.");
+  }
+
+  const left = state.textBox.x * elements.canvas.clientWidth;
+  const top = state.textBox.y * elements.canvas.clientHeight;
+  const right = left + state.textBox.width * elements.canvas.clientWidth;
+  const bottom = top + state.textBox.height * elements.canvas.clientHeight;
+  const corners = [
+    state.viewport.convertToPdfPoint(left, top),
+    state.viewport.convertToPdfPoint(right, top),
+    state.viewport.convertToPdfPoint(left, bottom),
+    state.viewport.convertToPdfPoint(right, bottom),
+  ];
+  const xs = corners.map(([x]) => x);
+  const ys = corners.map(([, y]) => y);
+  const x = Math.min(...xs);
+  const y = Math.min(...ys);
+  return {
+    x,
+    y,
+    width: Math.max(...xs) - x,
+    height: Math.max(...ys) - y,
+  };
+}
+
 async function runTool() {
   if (elements.runButton.disabled || state.busy) return;
   state.busy = true;
@@ -547,9 +639,9 @@ async function runTool() {
       updatedBytes = await addTextToPdf(
         state.pdfBytes,
         state.currentPage,
-        document.querySelector("#textValue").value,
-        state.pendingPlacement,
-        Number(document.querySelector("#textSize").value),
+        state.textValue,
+        textBoxPdfBounds(),
+        Number(state.textSize),
       );
     } else if (state.tool === "crop") {
       if (!state.pendingCrop) throw new Error("Drag a crop area on the page first.");
@@ -585,6 +677,11 @@ async function runTool() {
       : new Uint8Array(updatedBytes);
     state.dirty = true;
     state.pendingPlacement = null;
+    if (state.tool === "text") {
+      state.textValue = "";
+      const textInput = document.querySelector("#textValue");
+      if (textInput) textInput.value = "";
+    }
     state.pendingCrop = null;
     state.cropStart = null;
     state.imageFile = null;
@@ -689,9 +786,82 @@ elements.downloadButton.addEventListener("click", downloadCurrentPdf);
 elements.runButton.addEventListener("click", runTool);
 
 elements.canvas.addEventListener("click", (event) => {
-  if (!state.viewport || !["text", "image"].includes(state.tool)) return;
-  state.pendingPlacement = canvasPoint(event);
-  setStatus(`Placement selected on page ${state.currentPage}.`, "info");
+  if (!state.viewport) return;
+  if (state.tool === "image") {
+    state.pendingPlacement = canvasPoint(event);
+    setStatus(`Placement selected on page ${state.currentPage}.`, "info");
+    renderRunButton();
+  } else if (state.tool === "text") {
+    const point = canvasPoint(event);
+    const box = state.textBox ?? defaultTextBox();
+    const canvasWidth = elements.canvas.clientWidth;
+    const canvasHeight = elements.canvas.clientHeight;
+    state.textBox = {
+      ...box,
+      x: Math.max(0, Math.min(1 - box.width, point.screenX / canvasWidth)),
+      y: Math.max(0, Math.min(1 - box.height, point.screenY / canvasHeight)),
+    };
+    renderTextBox();
+    setStatus("Text box placed. Type in it, or drag its handles to adjust it.", "info");
+    renderRunButton();
+  }
+});
+
+function startTextBoxTransform(event, mode) {
+  event.preventDefault();
+  event.stopPropagation();
+  if (!state.textBox) return;
+  state.textBoxTransform = {
+    mode,
+    startX: event.clientX,
+    startY: event.clientY,
+    initial: { ...state.textBox },
+  };
+  event.currentTarget.setPointerCapture(event.pointerId);
+}
+
+function updateTextBoxTransform(event) {
+  if (!state.textBoxTransform) return;
+  const { mode, startX, startY, initial } = state.textBoxTransform;
+  const width = elements.canvas.clientWidth;
+  const height = elements.canvas.clientHeight;
+  const dx = (event.clientX - startX) / width;
+  const dy = (event.clientY - startY) / height;
+  if (mode === "move") {
+    state.textBox.x = Math.max(0, Math.min(1 - initial.width, initial.x + dx));
+    state.textBox.y = Math.max(0, Math.min(1 - initial.height, initial.y + dy));
+  } else {
+    state.textBox.width = Math.max(
+      Math.min(96 / width, 1 - initial.x),
+      Math.min(1 - initial.x, initial.width + dx),
+    );
+    state.textBox.height = Math.max(
+      Math.min(56 / height, 1 - initial.y),
+      Math.min(1 - initial.y, initial.height + dy),
+    );
+  }
+  renderTextBox();
+}
+
+function endTextBoxTransform() {
+  if (!state.textBoxTransform) return;
+  state.textBoxTransform = null;
+  renderRunButton();
+}
+
+elements.textBoxMove.addEventListener("pointerdown", (event) => {
+  startTextBoxTransform(event, "move");
+});
+elements.textBoxResize.addEventListener("pointerdown", (event) => {
+  startTextBoxTransform(event, "resize");
+});
+elements.textBoxPreview.addEventListener("pointermove", updateTextBoxTransform);
+elements.textBoxPreview.addEventListener("pointerup", endTextBoxTransform);
+elements.textBoxPreview.addEventListener("pointercancel", endTextBoxTransform);
+elements.textBoxInput.addEventListener("input", () => {
+  state.textValue = elements.textBoxInput.value;
+  const textInput = document.querySelector("#textValue");
+  if (textInput) textInput.value = state.textValue;
   renderRunButton();
 });
 

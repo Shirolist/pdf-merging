@@ -699,6 +699,10 @@ h2 {
   cursor: crosshair;
 }
 
+#pdfCanvas.text-mode {
+  cursor: crosshair;
+}
+
 #pdfCanvas.crop-mode {
   cursor: crosshair;
 }
@@ -708,6 +712,73 @@ h2 {
   border: 2px solid #2e6448;
   background: rgba(91, 145, 98, 0.15);
   pointer-events: none;
+}
+
+.pdf-text-box {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  min-width: 96px;
+  min-height: 56px;
+  flex-direction: column;
+  border: 1px dashed #2e6448;
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 1px 5px rgba(32, 39, 31, 0.12);
+}
+
+.pdf-text-box[hidden] {
+  display: none;
+}
+
+.pdf-text-box-move {
+  min-height: 18px;
+  padding: 1px 5px;
+  border: 0;
+  background: rgba(46, 100, 72, 0.12);
+  color: #2e6448;
+  cursor: grab;
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: 0.8px;
+  text-align: left;
+  touch-action: none;
+}
+
+.pdf-text-box-move:active {
+  cursor: grabbing;
+}
+
+.pdf-text-box-input {
+  width: 100%;
+  min-height: 0;
+  flex: 1;
+  padding: 5px 7px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #20271f;
+  font-family: Arial, sans-serif;
+  line-height: 1.25;
+  resize: none;
+}
+
+.pdf-text-box-input::placeholder {
+  color: rgba(32, 39, 31, 0.48);
+}
+
+.pdf-text-box-resize {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  border: 0;
+  background:
+    linear-gradient(135deg, transparent 44%, #2e6448 45%, #2e6448 54%, transparent 55%),
+    linear-gradient(135deg, transparent 63%, #2e6448 64%, #2e6448 73%, transparent 74%);
+  cursor: nwse-resize;
+  touch-action: none;
 }
 
 .preview-hint {
